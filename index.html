@@ -3083,6 +3083,13 @@ function renderOwnerEmpty() {
 }
 // 원장 대시보드: 내 학원 전체를 이번 달 기준으로 한눈에 요약
 let ownerRevChart = null, ownerStuChart = null, ownerLeadChart = null;
+// 토스페이먼츠 하위 가맹점 신청 — 모아학원 유치코드 링크로 들어가야 협력사 유치로 잡힌다(2026-12-07 계약 완료 메일).
+const TOSS_APPLY = [
+  ["moahagwon", "💳", "카드·계좌이체 결제 신청", "학부모가 카드·계좌이체·가상계좌로 학원비를 냅니다"],
+  ["moahagwon_link", "🔗", "결제 링크(링크페이) 신청", "문자·카톡으로 결제 링크를 보내 학원비를 받습니다"],
+  ["moahagwon_b", "🔁", "자동결제(빌링) 신청", "매달 정해진 날 등록한 카드로 자동 결제됩니다"],
+];
+const tossApplyUrl = c => `https://onboarding.tosspayments.com/registration/entry/${c}?utm_source=${c}&utm_medium=hosting`;
 async function renderOwnerDash(acas) {
   const box = document.getElementById("ownerDashBox");
   if (!box) return;
@@ -3215,6 +3222,11 @@ async function renderOwnerDash(acas) {
       <div class="od-chart"><h4>학생 수</h4><p class="od-cap">그 달에 다닌 학생</p><canvas id="ownerStuChart" height="130"></canvas></div>
       <div class="od-chart"><h4>상담 유입</h4><p class="od-cap">새로 들어온 상담 신청</p><canvas id="ownerLeadChart" height="130"></canvas></div>
     </div>
+    <div class="od-sec">온라인 결제 받기 <span class="mut" style="font-weight:400">· 토스페이먼츠</span></div>
+    <div class="od-todo">
+      ${TOSS_APPLY.map(([c, ico, t, d]) => `<button onclick="window.open('${tossApplyUrl(c)}','_blank','noopener')">${ico} <span>${t}<br><span class="mut" style="font-weight:400;font-size:12px">${d}</span></span></button>`).join("")}
+    </div>
+    <p class="mut" style="font-size:12px;margin:6px 0 0">신청·심사·계약은 토스페이먼츠와 학원이 직접 진행하고, 결제 대금은 학원 계좌로 정산됩니다.</p>
     <div id="ownerPromoBox"></div>`;
   renderPremiumCard(acas);
   renderPromoDash(acas);
