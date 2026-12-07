@@ -4721,6 +4721,10 @@ async function renderOwnInfo(id) {
       </div>
       <p class="mut" style="margin:0">실제 결제는 학부모가 본인 지역화폐 앱(카카오페이·네이버페이·비플 등)으로 진행합니다. 학원이 해당 지역화폐 가맹점이어야 합니다.</p>
     </div>
+    <div class="field" style="background:#eef4ff;border:1px solid #c7d7fe;border-radius:10px;padding:10px">
+      <label style="font-weight:700">💳 카드·간편결제 받기 (토스페이먼츠)</label>
+      <div id="tk-box-${id}"><p class="mut" style="margin:0">불러오는 중...</p></div>
+    </div>
     <div class="field" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px">
       <label class="chip" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="oi-autopay-${id}" ${a.auto_pay_reminder ? "checked" : ""} style="width:auto"> <b>자동 입금 안내 보내기</b></label>
       <p class="mut" style="margin:4px 0 0">켜두면 학생별 <b>납부일 3일 전</b>에 학부모님께 정중한 입금 안내가 자동으로 발송됩니다. (납부일이 입력된 학생만, 이미 입금 확인된 학생은 제외)</p>
@@ -4729,8 +4733,48 @@ async function renderOwnInfo(id) {
       ${extra.map((e, i) => `<div class="row" style="margin-bottom:4px"><input value="${esc(e.label)}" placeholder="항목" style="width:140px" data-x="label"><input value="${e.amount}" type="number" placeholder="금액" style="width:110px" data-x="amount"><button class="btn sm gray" onclick="this.parentElement.remove()">✕</button></div>`).join("")}
     </div><button class="btn sm gray" onclick="addExtraRow(${id})">+ 항목 추가</button></div>
     <button class="btn" onclick="saveOwnInfo(${id})">저장</button>`;
-  loadOwnSchedule(id); loadOwnShuttles(id);
+  loadOwnSchedule(id); loadOwnShuttles(id); loadTossKeys(id);
   qrSvg(acaLink(id)).then(s => { const q = document.getElementById("kitQr-" + id); if (q) q.innerHTML = s; }).catch(e => logError("kitQr", e.message));
+}
+// 학원 토스 키 연결(협력사 계약 5조⑥). 키는 서버 toss-payment 만 다루고 화면에는 클라이언트 키 끝 4자리만 보인다.
+// 동의 문구를 바꾸면 서버의 CONSENT_VER 도 같이 올린다.
+const TOSS_KEY_CONSENT = "모아학원이 우리 학원의 토스페이먼츠 API 키(클라이언트·시크릿)를 보관하고, 학부모 학원비 결제의 결제창 호출·승인·조회에만 사용하는 데 동의합니다. 키는 암호화해 저장하며 화면·로그에 노출하지 않습니다. 모아학원의 관리 소홀로 키가 유출되거나 잘못 쓰여 생긴 손해는 모아학원이 책임집니다. 연결은 언제든 해제할 수 있고, 해제하면 저장된 키는 바로 삭제됩니다.";
+async function loadTossKeys(id) {
+  const el = document.getElementById("tk-box-" + id); if (!el) return;
+  const r = await sb.functions.invoke("toss-payment", { body: { action: "keystatus", academy_id: id } });
+  const k = r.data;
+  if (r.error || !k) { el.innerHTML = `<p class="mut" style="margin:0">연결 상태를 불러오지 못했어요.</p>`; return; }
+  if (k.registered) {
+    el.innerHTML = `<p style="margin:4px 0"><b style="color:#1d4ed8">✅ 연결됨</b> · ${k.mode === "live" ? "실결제" : "테스트"} 키 (클라이언트 키 …${esc(k.clientTail)}) · ${new Date(k.consentAt).toLocaleDateString("ko-KR")} 동의</p>
+      <p class="mut" style="margin:0 0 6px">학부모가 입금 안내에서 「카드·간편결제」를 누르면 이 학원의 토스 계정으로 결제되고 학원 계좌로 정산됩니다.</p>
+      <button class="btn sm gray" onclick="deleteTossKeys(${id})">연결 해제(키 삭제)</button>`;
+    return;
+  }
+  el.innerHTML = `<p class="mut" style="margin:4px 0">토스페이먼츠 가맹점이 되면 토스 개발자센터의 <b>API 개별 연동 키</b>(클라이언트 키·시크릿 키)를 넣어 주세요. 아직 가맹점이 아니면 원장센터 대시보드의 「온라인 결제 받기」에서 신청할 수 있어요.</p>
+    <div class="grid2">
+      <div class="field"><label>클라이언트 키</label><input id="tk-ck-${id}" placeholder="live_ck_..." autocomplete="off"></div>
+      <div class="field"><label>시크릿 키</label><input id="tk-sk-${id}" type="password" placeholder="live_sk_..." autocomplete="off"></div>
+    </div>
+    <label class="chip" style="display:flex;align-items:flex-start;gap:6px;white-space:normal;line-height:1.5"><input type="checkbox" id="tk-ok-${id}" style="width:auto;margin-top:3px"> <span style="font-size:12.5px">${TOSS_KEY_CONSENT}</span></label>
+    <button class="btn sm" style="margin-top:6px" onclick="saveTossKeys(${id})">동의하고 연결</button>`;
+}
+async function _saveTossKeys(id) {
+  const ck = document.getElementById("tk-ck-" + id).value.trim(), skey = document.getElementById("tk-sk-" + id).value.trim();
+  if (!ck || !skey) return toast("클라이언트 키와 시크릿 키를 모두 넣어 주세요.");
+  if (!document.getElementById("tk-ok-" + id).checked) return toast("키 보관·사용 동의에 체크해 주세요.");
+  const r = await sb.functions.invoke("toss-payment", { body: { action: "savekeys", academy_id: id, client_key: ck, secret_key: skey, consent: true } });
+  if (r.data?.ok) { toast("토스 결제를 연결했어요 ✅"); return loadTossKeys(id); }
+  const e = r.data?.error;
+  const msg = { bad_key_format: "키 형식이 맞지 않아요. API 개별 연동 키(ck·sk)인지 확인해 주세요.",
+    key_mode_mismatch: "클라이언트 키와 시크릿 키의 종류(테스트·실결제)가 달라요. 같은 종류로 넣어 주세요.",
+    key_rejected: "토스에서 시크릿 키를 확인하지 못했어요. 키를 다시 복사해 넣어 주세요." }[e];
+  toast(msg || "연결하지 못했어요. " + (e || r.error?.message || ""));
+}
+async function deleteTossKeys(id) {
+  if (!confirm("토스 결제 연결을 해제하고 저장된 키를 삭제할까요?\n해제하면 학부모 카드·간편결제가 막힙니다.")) return;
+  const r = await sb.functions.invoke("toss-payment", { body: { action: "deletekeys", academy_id: id } });
+  toast(r.data?.ok ? "연결을 해제하고 키를 삭제했어요." : "해제하지 못했어요.");
+  loadTossKeys(id);
 }
 async function _addShuttle(id) {
   const name = document.getElementById("oi-sh-name-" + id).value.trim(), sched = document.getElementById("oi-sh-sched-" + id).value.trim();
@@ -4887,6 +4931,7 @@ async function tossPay(payload) {
   const create = await sb.functions.invoke("toss-payment", { body: { action: "create", ...payload } });
   const d = create.data;
   if (d?.error === "web_payment_not_ready") { toast("웹 결제는 준비 중이에요. 조금만 기다려 주세요."); return null; }
+  if (d?.error === "academy_not_connected") { toast("이 학원은 아직 카드·간편결제를 연결하지 않았어요. 지역화폐 결제나 「결제했어요」를 이용해 주세요."); return null; }
   if (create.error || !d?.orderId) { toast("결제 생성 실패: " + (create.error?.message || d?.error || "")); return null; }
 
   // 토스 키가 등록되지 않은 동안에는 예전처럼 테스트 처리로 흐른다.
@@ -5479,6 +5524,7 @@ const addStudent = _once("addStudent", _addStudent);
 const addClass = _once("addClass", _addClass);
 const addTeacher = _once("addTeacher", _addTeacher);
 const addShuttle = _once("addShuttle", _addShuttle);
+const saveTossKeys = _once("saveTossKeys", _saveTossKeys);
 const addCourse = _once("addCourse", _addCourse);
 const addScheduleEvent = _once("addScheduleEvent", _addScheduleEvent);
 
