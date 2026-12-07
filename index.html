@@ -456,7 +456,7 @@ body{padding-bottom:70px}
 <section class="view" id="v-terms">
   <div class="card" style="max-width:760px;margin:0 auto">
     <h2>📄 이용약관</h2>
-    <p class="mut">시행일 2026년 6월 15일</p>
+    <p class="mut">시행일 2026년 12월 7일 (이전 시행일 2026년 6월 15일)</p>
     <div style="line-height:1.7;margin-top:10px">
       <h3>제1조 (목적)</h3>
       <p>이 약관은 모아학원(이하 "서비스")이 제공하는 학원·공부방 검색·비교 및 학원 운영 관리 기능의 이용 조건과 절차, 이용자와 서비스의 권리·의무를 규정합니다.</p>
@@ -474,6 +474,8 @@ body{padding-bottom:70px}
       <p>이용자가 작성한 콘텐츠의 권리는 작성자에게 있으며, 서비스는 서비스 운영·노출 목적 범위 내에서 이를 사용할 수 있습니다.</p>
       <h3>제8조 (회원 탈퇴 및 이용 제한)</h3>
       <p>이용자는 [더보기 → 내 정보]에서 언제든 회원 탈퇴(계정 삭제)를 할 수 있으며, 탈퇴 시 개인정보는 개인정보처리방침에 따라 처리됩니다. 서비스는 약관 위반 시 이용을 제한할 수 있습니다.</p>
+      <h3>제8조의2 (카드결제 연결과 결제 키 보관)</h3>
+      <p>원장은 학부모 학원비를 카드·간편결제로 받기 위해, 학원이 토스페이먼츠와 맺은 계약으로 발급받은 API 키(클라이언트 키·시크릿 키)를 서비스에 연결할 수 있습니다. 연결할 때 원장의 명시적 동의를 받으며, 서비스는 키를 암호화해 보관하고 학원비 결제창 호출·승인·조회와 원장이 요청한 결제 취소(환불)에만 사용합니다. 서비스의 관리 소홀로 키가 유출되거나 잘못 사용되어 생긴 손해는 서비스가 책임집니다. 원장은 언제든 연결을 해제할 수 있고, 해제하면 저장된 키는 즉시 삭제됩니다. 서비스 서버의 암호화 설정이 손실되는 등으로 저장된 키를 더 이상 쓸 수 없게 되면 서비스는 이를 지체 없이 안내하며, 학원은 토스페이먼츠에서 키를 다시 확인·발급받아 다시 연결해야 합니다. 학원비 결제 대금은 학원 계좌로 정산되고, 환불 여부와 금액은 학원이 정합니다.</p>
       <h3>제9조 (면책)</h3>
       <p>서비스는 천재지변, 이용자 귀책, 제3자 서비스(지도·결제·메시지 등) 장애로 인한 손해에 대해 책임을 지지 않습니다. 학원과 학부모 간 거래·계약은 당사자 간의 책임입니다.</p>
       <h3>제10조 (약관의 변경)</h3>
@@ -487,23 +489,23 @@ body{padding-bottom:70px}
 <section class="view" id="v-privacy">
   <div class="card" style="max-width:760px;margin:0 auto">
     <h2>🔒 개인정보처리방침</h2>
-    <p class="mut">시행일 2026년 9월 24일 (이전 시행일 2026년 9월 12일)</p>
+    <p class="mut">시행일 2026년 12월 7일 (이전 시행일 2026년 9월 24일)</p>
     <div style="line-height:1.7;margin-top:10px">
       <p>모아학원(이하 "서비스")은 이용자의 개인정보를 중요하게 생각하며, 「개인정보 보호법」 등 관련 법령을 준수합니다.</p>
       <h3>1. 수집하는 개인정보 항목</h3>
-      <p>회원가입·로그인: 이메일, 소셜 로그인 식별자, 닉네임/이름. 서비스 이용: 자녀 이름·학년, 학원 등록 정보, 출결·성적·알림장 기록, 후기·문의 내용. 선택 기능: 위치 정보(안심 위치 공유 시), 푸시 알림 토큰, 사업자등록번호·사업자등록증(원장 권한 신청 시), 광고성 정보 수신 동의 여부 및 동의 일시(수신에 동의한 경우).</p>
+      <p>회원가입·로그인: 이메일, 소셜 로그인 식별자, 닉네임/이름. 서비스 이용: 자녀 이름·학년, 학원 등록 정보, 출결·성적·알림장 기록, 후기·문의 내용. 선택 기능: 위치 정보(안심 위치 공유 시), 푸시 알림 토큰, 사업자등록번호·사업자등록증(원장 권한 신청 시), 광고성 정보 수신 동의 여부 및 동의 일시(수신에 동의한 경우). 카드결제 연결(원장): 학원의 토스페이먼츠 API 키, 연결 동의 일시. 카드 학원비 결제(학부모): 주문번호, 결제 금액·수단, 결제·취소 일시(카드번호 등 결제수단 정보는 토스페이먼츠가 처리하며 서비스는 저장하지 않습니다).</p>
       <h3>2. 개인정보의 수집·이용 목적</h3>
       <p>회원 식별 및 서비스 제공, 학원-학부모 매칭, 출결·성적·알림 전달, 원장 권한 심사, 고객 문의 응대, 서비스 개선 및 통계 분석에 이용합니다. 별도로 동의하신 경우에 한해 학원 소식·할인 정보 등 광고성 정보 전송에 이용합니다. 이 동의는 선택 사항이며, 동의하지 않아도 서비스 이용에 제한이 없습니다. [더보기 → 설정]에서 언제든 수신을 거부할 수 있습니다.</p>
       <h3>3. 보유 및 이용 기간</h3>
-      <p>회원 탈퇴 시 지체 없이 파기합니다. 단, 관련 법령에서 보존을 요구하는 경우 해당 기간 동안 보관합니다. 위치 정보는 공유 목적 달성 후 최소한으로 보관하며, 사업자등록증은 비공개 저장소에 보관하고 운영자·해당 원장만 접근할 수 있습니다. 광고성 정보 수신 동의 여부와 동의 일시는 「정보통신망 이용촉진 및 정보보호 등에 관한 법률」에 따른 동의 사실 확인을 위해 회원 탈퇴 또는 수신 거부 시점부터 관련 법령이 정한 기간 동안 보관합니다.</p>
+      <p>회원 탈퇴 시 지체 없이 파기합니다. 단, 관련 법령에서 보존을 요구하는 경우 해당 기간 동안 보관합니다. 위치 정보는 공유 목적 달성 후 최소한으로 보관하며, 사업자등록증은 비공개 저장소에 보관하고 운영자·해당 원장만 접근할 수 있습니다. 광고성 정보 수신 동의 여부와 동의 일시는 「정보통신망 이용촉진 및 정보보호 등에 관한 법률」에 따른 동의 사실 확인을 위해 회원 탈퇴 또는 수신 거부 시점부터 관련 법령이 정한 기간 동안 보관합니다. 학원의 토스페이먼츠 API 키는 원장이 연결을 해제하면 즉시 삭제합니다. 카드 학원비 결제·취소 기록은 관련 법령이 정한 기간 동안 보관합니다.</p>
       <h3>4. 개인정보의 제3자 제공</h3>
       <p>서비스는 원칙적으로 이용자의 개인정보를 외부에 제공하지 않습니다. 법령에 근거하거나 이용자가 동의한 경우에만 제공합니다.</p>
       <h3>5. 처리 위탁</h3>
-      <p>서비스 운영을 위해 클라우드 인프라(Supabase), 지도(카카오/Google), 푸시 알림 발송 등 일부 업무를 위탁할 수 있으며, 위탁 시 안전한 관리를 위해 필요한 조치를 합니다.</p>
+      <p>서비스 운영을 위해 클라우드 인프라(Supabase), 카드 학원비 결제(토스페이먼츠), 지도(카카오/Google), 푸시 알림 발송 등 일부 업무를 위탁할 수 있으며, 위탁 시 안전한 관리를 위해 필요한 조치를 합니다.</p>
       <h3>6. 이용자의 권리</h3>
       <p>이용자는 언제든 자신의 개인정보를 조회·수정할 수 있고, [더보기 → 내 정보]에서 회원 탈퇴(계정 및 개인정보 삭제)를 요청할 수 있습니다.</p>
       <h3>7. 개인정보의 안전성 확보</h3>
-      <p>접근 권한 관리(행 수준 보안, RLS), 전송 구간 암호화, 민감 파일의 비공개 저장 등으로 개인정보를 보호합니다.</p>
+      <p>접근 권한 관리(행 수준 보안, RLS), 전송 구간 암호화, 민감 파일의 비공개 저장 등으로 개인정보를 보호합니다. 학원의 토스페이먼츠 시크릿 키는 AES-256 방식으로 암호화해 보관하고 화면·로그에 표시하지 않습니다.</p>
       <h3>8. 만 14세 미만 아동</h3>
       <p>만 14세 미만 아동의 정보(자녀 정보 등)는 법정대리인(학부모)의 관리하에 등록·이용되는 것을 전제로 합니다.</p>
       <h3>9. 개인정보 보호책임자</h3>
@@ -4738,7 +4740,7 @@ async function renderOwnInfo(id) {
 }
 // 학원 토스 키 연결(협력사 계약 5조⑥). 키는 서버 toss-payment 만 다루고 화면에는 클라이언트 키 끝 4자리만 보인다.
 // 동의 문구를 바꾸면 서버의 CONSENT_VER 도 같이 올린다.
-const TOSS_KEY_CONSENT = "모아학원이 우리 학원의 토스페이먼츠 API 키(클라이언트·시크릿)를 보관하고, 학부모 학원비 결제의 결제창 호출·승인·조회에만 사용하는 데 동의합니다. 키는 암호화해 저장하며 화면·로그에 노출하지 않습니다. 모아학원의 관리 소홀로 키가 유출되거나 잘못 쓰여 생긴 손해는 모아학원이 책임집니다. 연결은 언제든 해제할 수 있고, 해제하면 저장된 키는 바로 삭제됩니다.";
+const TOSS_KEY_CONSENT = "모아학원이 우리 학원의 토스페이먼츠 API 키(클라이언트·시크릿)를 보관하고, 학부모 학원비 결제의 결제창 호출·승인·조회와 학원이 요청한 결제 취소(환불)에만 사용하는 데 동의합니다. 키는 암호화해 저장하며 화면·로그에 노출하지 않습니다. 모아학원의 관리 소홀로 키가 유출되거나 잘못 쓰여 생긴 손해는 모아학원이 책임집니다. 연결은 언제든 해제할 수 있고, 해제하면 저장된 키는 바로 삭제됩니다.";
 async function loadTossKeys(id) {
   const el = document.getElementById("tk-box-" + id); if (!el) return;
   const r = await sb.functions.invoke("toss-payment", { body: { action: "keystatus", academy_id: id } });
@@ -4747,7 +4749,9 @@ async function loadTossKeys(id) {
   if (k.registered) {
     el.innerHTML = `<p style="margin:4px 0"><b style="color:#1d4ed8">✅ 연결됨</b> · ${k.mode === "live" ? "실결제" : "테스트"} 키 (클라이언트 키 …${esc(k.clientTail)}) · ${new Date(k.consentAt).toLocaleDateString("ko-KR")} 동의</p>
       <p class="mut" style="margin:0 0 6px">학부모가 입금 안내에서 「카드·간편결제」를 누르면 이 학원의 토스 계정으로 결제되고 학원 계좌로 정산됩니다.</p>
-      <button class="btn sm gray" onclick="deleteTossKeys(${id})">연결 해제(키 삭제)</button>`;
+      <button class="btn sm gray" onclick="deleteTossKeys(${id})">연결 해제(키 삭제)</button>
+      <div id="tk-tx-${id}" style="margin-top:10px"></div>`;
+    loadCardTx(id);
     return;
   }
   el.innerHTML = `<p class="mut" style="margin:4px 0">토스페이먼츠 가맹점이 되면 토스 개발자센터의 <b>API 개별 연동 키</b>(클라이언트 키·시크릿 키)를 넣어 주세요. 아직 가맹점이 아니면 원장센터 대시보드의 「온라인 결제 받기」에서 신청할 수 있어요.</p>
@@ -4769,6 +4773,33 @@ async function _saveTossKeys(id) {
     key_mode_mismatch: "클라이언트 키와 시크릿 키의 종류(테스트·실결제)가 달라요. 같은 종류로 넣어 주세요.",
     key_rejected: "토스에서 시크릿 키를 확인하지 못했어요. 키를 다시 복사해 넣어 주세요." }[e];
   toast(msg || "연결하지 못했어요. " + (e || r.error?.message || ""));
+}
+// 카드 학원비 결제 목록·취소(환불). 환불 여부와 금액은 학원이 정한다(서버가 학원 키로 토스 취소).
+async function loadCardTx(id) {
+  const el = document.getElementById("tk-tx-" + id); if (!el) return;
+  const r = await sb.functions.invoke("toss-payment", { body: { action: "cardlist", academy_id: id } });
+  const items = r.data?.items || [];
+  el.innerHTML = `<b style="font-size:13px">최근 카드 결제</b>` + (items.length
+    ? `<div style="overflow-x:auto"><table><tr><th>결제일</th><th>내용</th><th class="num">금액</th><th>상태</th><th></th></tr>`
+      + items.map(t => { const left = t.amount - t.canceled;
+        return `<tr><td class="mut">${t.paidAt ? new Date(t.paidAt).toLocaleDateString("ko-KR") : "-"}</td><td>${esc(t.orderName || "")}</td>
+          <td class="num">${won(t.amount)}${t.canceled ? `<br><span class="mut">환불 ${won(t.canceled)}</span>` : ""}</td>
+          <td>${t.status === "refunded" ? "전액 환불" : t.canceled ? "부분 환불" : "결제 완료"}</td>
+          <td>${t.status === "paid" && left > 0 ? `<button class="btn sm gray" onclick="cancelCardTx(${id},'${escJs(t.orderId)}',${left})">환불</button>` : ""}</td></tr>`; }).join("") + `</table></div>`
+    : `<p class="mut" style="margin:4px 0 0">아직 카드로 받은 학원비가 없어요.</p>`);
+}
+async function _cancelCardTx(id, orderId, left) {
+  const v = prompt(`환불할 금액(원)을 입력하세요. 환불 가능 금액은 ${won(left)}입니다.\n전액이면 그대로 확인을 누르세요.`, String(left));
+  if (v === null) return;
+  const amount = Math.floor(Number(String(v).replace(/[^0-9]/g, "")));
+  if (!(amount > 0) || amount > left) return toast("환불 금액을 확인해 주세요.");
+  const reason = prompt("환불 사유를 입력하세요. 학부모 알림에 함께 보냅니다.", "수강 취소");
+  if (reason === null) return;
+  if (!confirm(`${won(amount)}을 카드 결제 취소(환불)할까요?\n취소한 결제는 되돌릴 수 없습니다.`)) return;
+  const r = await sb.functions.invoke("toss-payment", { body: { action: "cancel", academy_id: id, orderId, amount, reason } });
+  if (r.data?.ok) toast(r.data.full ? "전액 환불했어요. 이번 달 청구는 미납으로 돌아갔어요." : "부분 환불했어요.");
+  else toast("환불하지 못했어요. " + (r.data?.error?.message || r.data?.error || r.error?.message || ""));
+  loadCardTx(id);
 }
 async function deleteTossKeys(id) {
   if (!confirm("토스 결제 연결을 해제하고 저장된 키를 삭제할까요?\n해제하면 학부모 카드·간편결제가 막힙니다.")) return;
@@ -5525,6 +5556,7 @@ const addClass = _once("addClass", _addClass);
 const addTeacher = _once("addTeacher", _addTeacher);
 const addShuttle = _once("addShuttle", _addShuttle);
 const saveTossKeys = _once("saveTossKeys", _saveTossKeys);
+const cancelCardTx = _once("cancelCardTx", _cancelCardTx);
 const addCourse = _once("addCourse", _addCourse);
 const addScheduleEvent = _once("addScheduleEvent", _addScheduleEvent);
 
