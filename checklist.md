@@ -146,3 +146,8 @@
 6. [x] Android 1.1.6: 결제 플러그인이 체험 오퍼를 먼저 고르게 + 앱 안내 문구 → verify: Codemagic 빌드, 내부 테스트
 7. [x] iOS: 1.0.7 승인 뒤 구독 4개에 1개월 무료 체험 도입 오퍼(KOR)
 8. [x] 원장님 전체 체험 안내 푸시 (5~7 뒤) → verify: 발송 결과
+
+## 2026-12-28 폰 상태바·하단 버튼과 겹침 (사용자: "메인화면 위,아래가 핸드폰 키와 겹쳐져 있어서 클릭이 안돼")
+- [x] 원인: viewport-fit=cover + Capacitor 8(targetSdk 36). WebView 140+ 에서는 화면이 시스템 바 밑까지 그려지는데 헤더·하단 바에 안전 영역 여백이 없었다.
+- [x] index.html 에 --sat/--sab(Capacitor --safe-area-inset-* → env() 순) 로 header 위, botbar·body·봇 버튼·토스트 아래 여백. 브라우저에서 40/48px 넣었을 때 반영, 없을 때 0 확인. 커밋 8f3d9b0e.
+- [ ] 스토어 앱은 Capacitor 가 www 를 묶어 가므로 android-capacitor·iOS 새 빌드가 있어야 반영. iOS(contentInset always)에서 위 여백이 두 번 생기지 않는지 실기기 확인.
