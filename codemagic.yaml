@@ -190,6 +190,20 @@ workflows:
           # 바코드 스캐너 플러그인(ionbarcode)이 minSdk 26 을 요구한다. Capacitor 기본값 24 로는 매니페스트 병합이 실패한다
           perl -pi -e 's/minSdkVersion = \d+/minSdkVersion = 26/' android/variables.gradle
           grep -q 'minSdkVersion = 26' android/variables.gradle || { echo "minSdk 설정 실패"; exit 1; }
+      # Play 코드 최적화 기준(2027-02-15, DEX 10MB 초과 앱은 25% 이상) 대응 (2026-12-30).
+      # Capacitor 는 플러그인을 이름으로 찾고, 바코드 스캐너는 Gson 으로 모델 필드를 읽으므로 이름을 지킨다.
+      - name: R8 켜기
+        script: |
+          G=android/app/build.gradle
+          perl -pi -e 's/minifyEnabled false/minifyEnabled true/' $G
+          grep -q 'minifyEnabled true' $G || { echo "R8 설정 실패"; exit 1; }
+          cat >> android/app/proguard-rules.pro <<'EOF'
+          -keep public class * extends com.getcapacitor.Plugin { *; }
+          -keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+          -keepclassmembers class * { @com.getcapacitor.PluginMethod public <methods>; }
+          -keep class com.outsystems.plugins.barcode.** { *; }
+          -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+          EOF
       - name: AAB 빌드 (서명 없이)
         script: |
           cd android
