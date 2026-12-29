@@ -3099,7 +3099,7 @@ function renderOwnerEmpty() {
 let ownerRevChart = null, ownerStuChart = null, ownerLeadChart = null;
 // 토스페이먼츠 하위 가맹점 신청 — 모아학원 유치코드 링크로 들어가야 협력사 유치로 잡힌다(2026-12-07 계약 완료 메일).
 const TOSS_APPLY = [
-  ["moahagwon", "💳", "카드·계좌이체 결제 신청", "학부모가 카드·계좌이체·가상계좌로 학원비를 냅니다"],
+  ["moahagwon", "💳", "카드·계좌이체 결제 신청", "학부모가 카드·간편결제로 학원비를 냅니다"],
   ["moahagwon_link", "🔗", "결제 링크(링크페이) 신청", "문자·카톡으로 결제 링크를 보내 학원비를 받습니다"],
   ["moahagwon_b", "🔁", "자동결제(빌링) 신청", "매달 정해진 날 등록한 카드로 자동 결제됩니다"],
 ];
@@ -3321,6 +3321,9 @@ async function renderPremiumCard(acas) {
       <p class="mut" style="margin:4px 0 8px">검색 결과 맨 위에 AD 표시와 함께 노출돼요.</p>
       ${status}
       ${trialHtml}
+      ${app ? "" : `<div class="row" style="gap:14px;margin-top:10px;font-size:14px"><b style="width:100%">결제 수단</b>
+        <label><input type="radio" name="tossMethod" value="CARD" checked style="width:auto"> 카드·토스페이</label>
+        <label><input type="radio" name="tossMethod" value="TRANSFER" style="width:auto"> 계좌이체</label></div>`}
       <div class="od-grid" style="margin-top:10px">${plansHtml}</div>
       ${app || !base ? "" : await billingBoxHtml(aid, base)}
       ${notice}
@@ -3334,7 +3337,7 @@ async function billingBoxHtml(aid, base) {
       <p class="mut" style="font-size:12px;margin:4px 0 6px">다음 결제일 ${esc(String(st.nextChargeOn))}. 해지해도 이미 결제한 기간까지는 노출돼요.</p>
       <button class="btn sm ghost" onclick="cancelBilling(${aid})">자동 결제 해지</button></div>`;
   return `<button class="btn" style="width:100%;margin-top:10px" onclick="startBilling(${aid})">🔁 1개월 매달 자동 결제 · 하루 약 ${won(Math.round(base.price / base.days / 10) * 10)}</button>
-    <p class="mut" style="font-size:12px;margin:6px 0 0">카드를 한 번 등록하면 ${won(base.price)}이 매달 자동 결제돼요. 언제든 해지할 수 있어요.</p>`;
+    <p class="mut" style="font-size:12px;margin:6px 0 0">카드를 한 번 등록하면 ${won(base.price)}이 매달 자동 결제돼요. 언제든 해지할 수 있어요. 신한·비씨·하나카드는 카드사 정책으로 자동 결제에 쓸 수 없어요.</p>`;
 }
 async function startBilling(aid) {
   if (needLogin()) return;
@@ -5001,7 +5004,7 @@ async function orderAd(aid) {
 const PAY_ENABLED_ON_IOS = false;
 function canPayHere() { return isIosApp() ? PAY_ENABLED_ON_IOS : !isInApp(); }
 
-async function tossPay(payload) {
+async function tossPay(payload, method = "CARD") {
   if (needLogin()) return null;
   if (!canPayHere()) { toast("앱에서는 이 결제를 지원하지 않습니다."); return null; }
   const create = await sb.functions.invoke("toss-payment", { body: { action: "create", ...payload } });
@@ -5019,19 +5022,19 @@ async function tossPay(payload) {
     return conf.data;
   }
 
-  // 실결제 — 카드/간편결제 통합결제창. 결제창에서 카카오페이·네이버페이 등을 고른다.
+  // 실결제 — CARD 는 카드/간편결제 통합결제창, TRANSFER 는 계좌이체 창. 고를 수 있는 간편결제는 상점 계약에 따른다.
   // 여기서 페이지가 토스로 이동하고, 인증이 끝나면 아래 successUrl 로 돌아온다.
   const back = location.origin + location.pathname;
   try {
     const payment = TossPayments(d.clientKey).payment({ customerKey: TossPayments.ANONYMOUS });
     await payment.requestPayment({
-      method: "CARD",
+      method,
       amount: { currency: "KRW", value: d.amount },
       orderId: d.orderId,
       orderName: d.orderName,
       successUrl: back + "?tosspay=success",
       failUrl: back + "?tosspay=fail",
-      card: { useEscrow: false, flowMode: "DEFAULT", useCardPoint: false, useAppCardOnly: false },
+      ...(method === "CARD" ? { card: { useEscrow: false, flowMode: "DEFAULT", useCardPoint: false, useAppCardOnly: false } } : { transfer: { useEscrow: false } }),
     });
   } catch (e) {
     // 사용자가 결제창을 닫으면 여기로 온다
@@ -5071,7 +5074,7 @@ async function openPremiumPay(aid) {
 async function _payPremium(aid, code) {
   // 앱은 App Store·Google Play 결제, 웹 브라우저는 토스 결제. 어느 쪽이든 서버가 같은 노출 기간에 이어 붙인다
   if (window.MoaNative?.iapBuy) return payPremiumInApp(aid, code);
-  const r = await tossPay({ kind: "premium", academy_id: aid, plan_code: code });
+  const r = await tossPay({ kind: "premium", academy_id: aid, plan_code: code }, document.querySelector("input[name=tossMethod]:checked")?.value);
   if (r) { closeModal("m-premium"); loadOwner(); }
 }
 async function payPremiumInApp(aid, code) {
