@@ -19,6 +19,12 @@
   .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700}
   .paid{background:#dcfce7;color:#166534}
   .due{background:#fef3c7;color:#92400e}
+  .lp{background:#ecfdf5;border:1px solid #6ee7b7;border-radius:10px;padding:14px;margin-top:18px;overflow-wrap:anywhere}
+  .lp a.btn{display:block;padding:13px;border-radius:10px;background:#15803d;color:#fff;font-weight:700;text-align:center;text-decoration:none;margin:12px 0}
+  .lp .qr{width:200px;margin:12px auto 0;background:#fff}
+  .lp .qr svg{display:block;width:100%;height:auto}
+  .lp .note{white-space:pre-line;margin:10px 0}
+  .lp ol{padding-left:20px;margin:8px 0 0}
   a.tel{color:var(--p);font-weight:600}
   footer{max-width:480px;margin:0 auto 32px;padding:0 20px;color:var(--m);font-size:13px}
 </style>
@@ -26,12 +32,31 @@
 <body>
 <main id="box"><p class="mut">청구 내역을 불러오는 중입니다.</p></main>
 <footer>이 청구서는 학원이 등록한 내용이며, Moa(모아플러스)를 통해 안내됩니다.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 const SUPABASE_URL = "https://supabase.moahagwon.com";
 const ANON_KEY = "eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCJ9.eyJyb2xlIjogImFub24iLCAiaXNzIjogInN1cGFiYXNlIiwgImlhdCI6IDE3ODc5MjI0NjUsICJleHAiOiAyMTAzMjgyNDY1fQ.Oe_lPHfD-zqq110bi2t8yp4GQNuqW65aYx3aKq4MQds";
 const box = document.getElementById("box");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const won = n => (n ?? 0).toLocaleString("ko-KR") + "원";
+
+// 학원이 지역화폐를 켰을 때만 나오는 결제 안내. 실제 결제는 학부모의 지역화폐 앱에서 한다 (localpay.html 과 같은 내용)
+function localpayHtml(b) {
+  if (!b.localpay_types || b.paid) return "";
+  const pay = (b.localpay_qr || "").trim();
+  const link = /^https:\/\/\S+$/i.test(pay) ? pay : "";
+  let qr = "";
+  if (pay) { try { const c = qrcode(0, "M"); c.addData(pay); c.make(); qr = c.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { qr = ""; } }
+  return `<div class="lp"><b>💳 지역화폐로 결제하실 수 있습니다</b>
+    ${b.localpay_types.length ? `<br>${b.localpay_types.map(esc).join(", ")}` : ""}
+    ${link ? `<a class="btn" href="${esc(link)}" rel="noopener noreferrer">결제 페이지 열기</a>` : ""}
+    ${qr ? `<div class="qr">${qr}</div>` : ""}
+    ${b.localpay_note ? `<div class="note">${esc(b.localpay_note)}</div>` : ""}
+    <ol><li>본인의 지역화폐 앱을 엽니다.</li>
+      <li>${qr ? "위 QR을 스캔하거나 앱에서" : "앱에서"} 학원을 찾습니다. 앱에서 찾을 수 없으면 학원에 비치된 QR이나 단말기로 결제합니다.</li>
+      <li>받는 곳이 <b>${esc(b.academy_name)}</b>인지 확인하고 <b>${won(b.amount)}</b>을 결제합니다.</li>
+      <li>결제한 뒤 학원에 알려 주세요.</li></ol></div>`;
+}
 
 (async () => {
   const code = new URLSearchParams(location.search).get("c") || "";
@@ -59,7 +84,8 @@ const won = n => (n ?? 0).toLocaleString("ko-KR") + "원";
       <tr><th>납부 기한</th><td>${esc(bill.due_date || "-")}</td></tr>
       <tr><th>상태</th><td>${bill.paid ? '<span class="tag paid">납부 완료</span>' : '<span class="tag due">납부 대기</span>'}</td></tr>
     </table>
-    <p class="mut" style="margin-top:18px">${bill.paid ? "납부가 확인되었습니다." : "납부 방법은 학원으로 문의해 주세요."}
+    ${localpayHtml(bill)}
+    <p class="mut" style="margin-top:18px">${bill.paid ? "납부가 확인되었습니다." : bill.localpay_types ? "다른 납부 방법은 학원으로 문의해 주세요." : "납부 방법은 학원으로 문의해 주세요."}
     ${bill.academy_tel ? `<br>학원 연락처 <a class="tel" href="tel:${esc(bill.academy_tel)}">${esc(bill.academy_tel)}</a>` : ""}</p>`;
 })();
 </script>

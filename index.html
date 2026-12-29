@@ -4449,7 +4449,7 @@ async function renderStuPay(id) {
     sb.from("students").select("id,name,grade,parent_name,parent_phone,student_phone,subject,monthly_fee,billing_day,started_on,ended_on,child_id,status")
       .eq("academy_id", id).neq("status", "퇴원").order("name"),
     sb.from("payments").select("*").eq("academy_id", id).eq("year_month", ym),
-    sb.from("message_log").select("student_id,created_at").eq("academy_id", id).eq("kind", "pay").eq("year_month", ym),
+    sb.from("message_log").select("student_id,created_at").eq("academy_id", id).in("kind", ["pay", "bill", "unpaid"]).in("status", ["보냄", "성공"]).eq("year_month", ym),
   ]);
   // 같은 달에 이미 안내한 학생은 보낸 날짜를 보여준다 (중복 발송 방지)
   const sentAt = new Map();
