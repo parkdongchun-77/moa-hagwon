@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- 학원이 학부모에게 보내는 지역화폐 결제 안내 페이지. localpay.html?a=학원번호&amt=금액 으로 열고, 실제 결제는 학부모의 지역화폐 앱에서 한다 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="학원비 지역화폐 결제 안내">
+<meta property="og:description" content="학원비를 지역화폐로 결제하는 방법을 확인하세요.">
+<title>지역화폐 결제 안내 — 모아학원</title>
+<style>
+  :root{--p:#15803d;--t:#1f2937;--m:#6b7280;--b:#e5e7eb}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;color:var(--t);line-height:1.6;background:#f9fafb}
+  main{background:#fff;margin:24px auto;max-width:480px;padding:28px 20px;border:1px solid var(--b);border-radius:12px;word-break:keep-all;overflow-wrap:anywhere}
+  h1{font-size:22px;margin:0 0 4px}
+  .mut{color:var(--m);font-size:14px}
+  .amt{background:#ecfdf5;border:1px solid #6ee7b7;border-radius:10px;padding:12px;margin:16px 0;text-align:center}
+  .amt b{display:block;font-size:28px;color:var(--p)}
+  .btn{display:block;width:100%;padding:13px;border:0;border-radius:10px;background:var(--p);color:#fff;font-size:16px;font-weight:700;text-align:center;text-decoration:none;margin:16px 0}
+  .qr{width:220px;margin:16px auto 6px}
+  .qr svg{display:block;width:100%;height:auto}
+  .note{background:#f3f4f6;border-radius:10px;padding:12px;margin:16px 0;white-space:pre-line}
+  ol{padding-left:20px;margin:8px 0 16px}
+  a.tel{color:var(--p);font-weight:600}
+  footer{max-width:480px;margin:0 auto 32px;padding:0 20px;color:var(--m);font-size:13px}
+  @media (max-width:520px){main{margin:12px}}
+</style>
+</head>
+<body>
+<main id="box"><p class="mut">결제 안내를 불러오는 중입니다.</p></main>
+<footer>실제 결제는 본인의 지역화폐 앱에서 이루어지며, 모아학원은 결제를 직접 처리하지 않습니다.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const SUPABASE_URL = "https://supabase.moahagwon.com";
+const ANON_KEY = "eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCJ9.eyJyb2xlIjogImFub24iLCAiaXNzIjogInN1cGFiYXNlIiwgImlhdCI6IDE3ODc5MjI0NjUsICJleHAiOiAyMTAzMjgyNDY1fQ.Oe_lPHfD-zqq110bi2t8yp4GQNuqW65aYx3aKq4MQds";
+const box = document.getElementById("box");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const id = /^\d{1,12}$/.test(q.get("a") || "") ? q.get("a") : "";
+  const amt = /^\d{1,8}$/.test(q.get("amt") || "") ? Number(q.get("amt")) : 0;
+  let a = null;
+  if (id) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/academies?id=eq.${id}&select=name,tel,localpay_enabled,localpay_types,localpay_qr,localpay_note`,
+      { headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` } }).catch(() => null);
+    a = res && res.ok ? (await res.json())[0] : null;
+  }
+  if (!a || !a.localpay_enabled) {
+    box.innerHTML = `<h1>지역화폐 결제 안내가 없습니다</h1><p class="mut">${a ? esc(a.name) + "은(는) 아직 지역화폐 결제 정보를 등록하지 않았습니다." : "링크가 올바른지 확인해 주세요."} 문의는 다니시는 학원으로 연락해 주세요.</p>`;
+    return;
+  }
+  const pay = (a.localpay_qr || "").trim();
+  const link = /^https:\/\/\S+$/i.test(pay) ? pay : "";
+  let qr = "";
+  if (pay) { try { const c = qrcode(0, "M"); c.addData(pay); c.make(); qr = c.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { qr = ""; } }
+  const types = (a.localpay_types || []).map(esc).join(", ");
+  box.innerHTML = `
+    <h1>${esc(a.name)}</h1>
+    <p class="mut">학원비를 지역화폐로 결제하실 수 있습니다.</p>
+    ${amt ? `<div class="amt">결제하실 금액<b>${amt.toLocaleString("ko-KR")}원</b></div>` : ""}
+    ${types ? `<p><b>받는 지역화폐</b><br>${types}</p>` : ""}
+    ${link ? `<a class="btn" href="${esc(link)}" rel="noopener noreferrer">결제 페이지 열기</a>` : ""}
+    ${qr ? `<div class="qr">${qr}</div><p class="mut" style="text-align:center;margin-top:0">다른 화면에 이 QR을 띄우고 지역화폐 앱으로 스캔하세요.</p>` : ""}
+    ${a.localpay_note ? `<div class="note">${esc(a.localpay_note)}</div>` : ""}
+    <b>결제 방법</b>
+    <ol>
+      <li>본인의 지역화폐 앱을 엽니다.</li>
+      <li>${qr ? "위 QR을 스캔하거나, 앱에" : "앱에"} 「원격결제」·「가맹점 찾기」가 있으면 학원 이름으로 찾습니다.${qr ? "" : " 없으면 학원에 비치된 QR이나 단말기로 결제합니다."}</li>
+      <li>받는 곳이 <b>${esc(a.name)}</b>인지 확인하고 금액을 넣어 결제합니다.</li>
+      <li>결제한 뒤 학원에 알려 주세요.</li>
+    </ol>
+    ${a.tel ? `<p class="mut">학원 연락처 <a class="tel" href="tel:${esc(a.tel)}">${esc(a.tel)}</a></p>` : ""}`;
+})();
+</script>
+</body>
+</html>
