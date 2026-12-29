@@ -4819,7 +4819,7 @@ async function renderOwnInfo(id) {
     </div>
     <div class="field" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px">
       <label class="chip" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="oi-autopay-${id}" ${a.auto_pay_reminder ? "checked" : ""} style="width:auto"> <b>자동 입금 안내 보내기</b></label>
-      <p class="mut" style="margin:4px 0 0">켜두면 학생별 <b>납부일 3일 전</b>에 학부모님께 정중한 입금 안내가 자동으로 발송됩니다. (납부일이 입력된 학생만, 이미 입금 확인된 학생은 제외)</p>
+      <p class="mut" style="margin:4px 0 0">켜두면 학생별 <b>납부일 3일 전</b>과 <b>납부일 당일</b>에 학부모님께 정중한 입금 안내가 자동으로 발송됩니다. <b>입금 완료</b>로 체크한 학생에게는 그 달에 더 보내지 않습니다. (납부일이 입력된 학생만)</p>
     </div>
     <div class="field"><label>추가 비용 항목 (재료비·차량비·모의고사비 등)</label><div id="oi-extra-${id}">
       ${extra.map((e, i) => `<div class="row" style="margin-bottom:4px"><input value="${esc(e.label)}" placeholder="항목" style="width:140px" data-x="label"><input value="${e.amount}" type="number" placeholder="금액" style="width:110px" data-x="amount"><button class="btn sm gray" onclick="this.parentElement.remove()">✕</button></div>`).join("")}
