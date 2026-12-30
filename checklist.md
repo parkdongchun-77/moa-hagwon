@@ -151,3 +151,8 @@
 - [x] 원인: viewport-fit=cover + Capacitor 8(targetSdk 36). WebView 140+ 에서는 화면이 시스템 바 밑까지 그려지는데 헤더·하단 바에 안전 영역 여백이 없었다.
 - [x] index.html 에 --sat/--sab(Capacitor --safe-area-inset-* → env() 순) 로 header 위, botbar·body·봇 버튼·토스트 아래 여백. 브라우저에서 40/48px 넣었을 때 반영, 없을 때 0 확인. 커밋 8f3d9b0e.
 - [ ] 스토어 앱은 Capacitor 가 www 를 묶어 가므로 android-capacitor·iOS 새 빌드가 있어야 반영. iOS(contentInset always)에서 위 여백이 두 번 생기지 않는지 실기기 확인.
+
+## 2026-12-30 Play 위치 권한 선언 (기한 2027-01-28)
+- 콘솔 앱 콘텐츠에 '위치 정보 액세스 권한' 선언이 주의 필요로 떠 있다. 기한이 지나면 선언할 때까지 업데이트를 출시할 수 없다.
+- 근거 기능: 자녀 안심 위치 공유(30초마다 갱신) → '실시간 추적', 긴급 현재 위치 전송 → '일회성 위치 공유'.
+- [ ] 선언 제출(사용자 승인 필요)
